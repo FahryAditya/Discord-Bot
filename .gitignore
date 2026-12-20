@@ -1,0 +1,14 @@
+# Environment variables
+.env
+
+# Compiled binaries
+/bin/
+*.exe
+*.out
+discord-bot
+wa-bot
+
+# WhatsApp local session store
+*.db
+*.db-shm
+*.db-wal

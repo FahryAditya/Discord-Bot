@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race ./...
+
+      - name: Build binaries
+        run: |
+          go build -buildvcs=false -o /tmp/discord-bot ./cmd/bot
+          go build -buildvcs=false -o /tmp/wa-bot ./cmd/wa-bot
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: test-and-build
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Discord Bot Docker image
+        run: docker build -f deployments/docker/Dockerfile -t anime-community-bot:ci .

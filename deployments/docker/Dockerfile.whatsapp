@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+
+FROM golang:1.26-alpine AS builder
+WORKDIR /app
+
+RUN apk add --no-cache ca-certificates tzdata
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -trimpath -ldflags="-s -w" -o /app/bin/wa-bot ./cmd/wa-bot
+
+FROM alpine:3.21
+WORKDIR /app
+
+RUN apk add --no-cache ca-certificates tzdata libwebp-tools && \
+    adduser -D -u 10001 botuser && \
+    mkdir -p /data && chown -R botuser:botuser /data
+
+COPY --from=builder /app/bin/wa-bot /app/wa-bot
+
+USER botuser
+ENV APP_ENV=production
+ENV LOG_LEVEL=info
+ENV WHATSAPP_DB_PATH=/data/wa_session.db
+
+ENTRYPOINT ["/app/wa-bot"]

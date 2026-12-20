@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+/bin/
+*.exe
+*.out
+discord-bot
+wa-bot
+*.db
+*.db-shm
+*.db-wal
+README.md
